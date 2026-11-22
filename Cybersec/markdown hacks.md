@@ -11,3 +11,9 @@ markdown hacks.md
 
 </details>
 
+
+### tables
+
+doing it manually sucks, yes.
+
+[table generator](https://www.tablesgenerator.com/markdown_tables)

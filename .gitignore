@@ -3,3 +3,4 @@ local_data/
 data_tajne/
 quizlet_state.txt
 notes/
+.DS_Store

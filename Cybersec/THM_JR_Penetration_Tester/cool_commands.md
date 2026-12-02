@@ -225,3 +225,31 @@ in this case we found ***tryhackme.asc***, which is a pgp key and we have ***cre
 `NetworkMiner` - analyze pcap + extract files, credentials, certs
 
 
+### keyd
+
+`keyd` - keylogger for linux, can be used to capture keystrokes and malicious stuff, but also to remap keys
+
+I remapped stuff in kali to behave more like mac (e.g. backtick - kali and mac have it 1 key apart for me, which is mildly infuriating). 
+
+I did not put my full config here, just a taste. It's pretty interesting and fun to experiment with. It can of course do much more than I show here.
+
+basic config: `/etc/keyd/default.conf`
+
+```
+[ids]
+*
+
+[main]
+# if left alt is pressed, go to mac_alt "section"
+leftalt = layer(mac_alt)
+
+[mac_alt]
+# english keyboard
+1 = grave
+```
+
+note: to control **keyd**, I had to call **keyd.rvaiya** for some reason
+
+after editing the config, reload keyd: `sudo keyd.rvaiya reload`
+
+disable: `sudo systemctl disable --now keyd`

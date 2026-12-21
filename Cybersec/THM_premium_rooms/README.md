@@ -1,0 +1,1 @@
+# These are miscellaneous rooms, that are paid (premium tier, not Max) at the time of writing.

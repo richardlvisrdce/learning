@@ -5,6 +5,31 @@
 
 eg. `ffuf -w valid_usernames.txt:W1,/usr/share/wordlists/SecLists/Passwords/Common-Credentials/10-million-password-list-top-100.txt:W2 -X POST -d "username=W1&password=W2" -H "Content-Type: application/x-www-form-urlencoded" -u http://10.112.141.165/customers/login -fc 200`
 
+there is also "-fr" for regex filtering - eg. ffuf ... -fr "Invalid username or password"
+
+or "-mr" for regex matching - eg. ffuf ... -mr "Welcome back"
+
+### subdomains using ffuf
+
+`locate seclists | grep subdomains` - find the path to seclists, a great collection of wordlists for bug bounty (install with `sudo apt install seclists` if you don't have it)
+
+here we use a super small wordlist, but there are many more in the seclists repo. You can also just `locate seclists` to see all the wordlists available.
+
+`ffuf -u <URL> -w <path_to_seclists>/Discovery/DNS/subdomains-top1million-5000.txt -H "Host: FUZZ.<URL>"`
+
+ffuf filtering
+ - **"-f*" filters out responses, "-m*" matches responses**
+ - all these have an "m*" variant aswell
+ - `-fc 404` - filter out 404 code responses
+ - `-fs 0` - filter out responses with size 0
+ - `fw 125` - filter out responses with 125 words
+ - `fr` - ffu regex filtering (use `-mr` for **matching** regex instead of filtering)
+
+`ffuf -fr`
+ - `-fr "Page not found"` - basic
+ - `-fr "Invalid user|Access denied"` - regex OR
+ - `-fr "(?i)not found"` - (?i) makes it case insensitive
+
 ### vscode:
 
 `shift + command + F` searches for selected text in all files
@@ -253,3 +278,53 @@ note: to control **keyd**, I had to call **keyd.rvaiya** for some reason
 after editing the config, reload keyd: `sudo keyd.rvaiya reload`
 
 disable: `sudo systemctl disable --now keyd`
+
+### amass
+
+vulnerability scanner
+
+it makes sense to run both active and passive.
+
+we will pipe `anew` to avoid duplicates in the output file. Anew is a wrapper over `tee`.
+
+`amass enum -brute -active -d <domain> | anew <output_file>`
+
+`amass enum -brute -passive -d <domain> | anew <output_file>`
+
+we would then take the output_file - eg. subdomains.txt and give it to 
+
+
+### httpx
+
+foolproof: `cat subdomains.txt | httpx | anew alive-subdomains.txt` to avoid duplicates in the output file
+
+
+you can also do `cat subdomains.txt | httpx -sc -title` to quickly see them
+
+`httpx -l subdomains.txt -o alive.txt` - check which subdomains are alive
+
+other useful flags:
+ - `-sc -title` - print status code and title of the page
+• - `-td` - detect technologies used on the web pages
+• - `-mc 200,301,302` - match status codes
+• - `-silent` - clean output
+
+### aquatone
+
+`aquatone` - can take screenshots of all subdomains (subdomain flyover)
+
+so you don't have to manually check them one by one.
+
+`cat alive-subdomains.txt | aquatone -out screenshots`
+
+note: aquatone uses chromium, so you need to have eg. Chrome installed. 
+
+then you can just open the screenshots (eg. `eog screenshot1.png` or `open .` and find the screenshots) and then go through them with arrow keys.
+
+### nuclei
+
+`nuclei` - vulnerability scanner
+
+basic command (works): `cat alive-subdomains.txt | nuclei`
+
+more advanced: `nuclei -u <URL> -t http/cves/ -severity high,critical -o findings.json`

